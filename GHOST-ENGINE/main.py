@@ -1,16 +1,15 @@
-import google.generativeai as genai
-import os
+# uvicorn main:app --reload
+from fastapi import FastAPI
+from processor import generate_vapid_content
+from pydantic import BaseModel
 
-genai.configure(api_key=os.getenv("GEMINI_API_KEY"))
-model = genai.GenerativeModel('gemini-2.0-flash-lite')
+app = FastAPI(title="Ghost Engine API")
 
-def generate_vapid_content(topic:str):
-    prompt = f"Write a short, trendy Instagram caption about {topic}. Make it sound high-energy but empty."
-    response = model.generate_content(prompt)
+class PostResponse(BaseModel):
+    caption:str
+    image_url:str
 
-    image_url = f"https:pollinations.ai/p/{topic.replace(' ','_')}?width=1080&height=1080&seed=42"
-
-    return {
-        "caption":response.text,
-        "image_url":image_url
-    }
+@app.get("/generate/{topic}", response_model=PostResponse)
+async def create_post(topic: str):
+    content = generate_vapid_content(topic)
+    return content
