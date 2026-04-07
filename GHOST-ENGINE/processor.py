@@ -4,7 +4,11 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+api_key=os.getenv("GEMINI_API_KEY")
+if not api_key:
+    raise ValueError("api_key not found in .env")
+
+client = genai.Client(api_key=api_key)
 
 def generate_vapid_content(topic:str):
     """
@@ -16,8 +20,10 @@ def generate_vapid_content(topic:str):
         "Always use 5+ emojis and generic hashtags like #blessed #hustle."
     )
 
+    # try:
     response = client.models.generate_content(
-        model="gemini-2.0-flash-lite",
+        model="gemini-3-flash-lite-preview",
+        #model="gemini-2.5-flash-lite",
         contents=f"Write a generic motivational post about {topic}.",
         config={'system_instruction': system_instruction}
     )
@@ -28,3 +34,6 @@ def generate_vapid_content(topic:str):
         "caption":response.text,
         "image_url":image_url
     }
+    
+    # except Exception as e:
+    #     return {"error":str(e), "caption":"Failed to generate", "image_url":""}
